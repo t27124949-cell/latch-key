@@ -820,6 +820,15 @@ final class Vault {
 
     // MARK: Restore (take out of the vault)
 
+    /// A stored name can never point outside the folder it is restored into:
+    /// no "..", no leading "/", no empty parts. Anything unusable becomes "Restored file".
+    nonisolated static func safeRelativePath(_ path: String) -> String {
+        let parts = path.split(separator: "/", omittingEmptySubsequences: true)
+            .map(String.init)
+            .filter { $0 != "." && $0 != ".." }
+        return parts.isEmpty ? "Restored file" : parts.joined(separator: "/")
+    }
+
     func restore(_ selected: [VaultItem], to folder: URL) async {
         guard let container = self.container else { return }
         resetIdle()
@@ -830,7 +839,7 @@ final class Vault {
         var failed = 0
 
         for item in selected {
-            var dest = folder.appendingPathComponent(item.path)
+            var dest = folder.appendingPathComponent(Self.safeRelativePath(item.path))
             try? fm.createDirectory(at: dest.deletingLastPathComponent(), withIntermediateDirectories: true)
             if fm.fileExists(atPath: dest.path) {
                 let ext = dest.pathExtension
@@ -855,17 +864,19 @@ final class Vault {
 
         // Take the restored files out of the vault.
         let done = restored
+        var removalFailed = false
         if !done.isEmpty {
             do {
                 try await Task.detached { () throws -> Void in try container.delete(done) }.value
             } catch {
-                failed += 0         // the files were restored; they simply stay listed if removal failed
+                removalFailed = true    // the files were restored; they simply stay listed
             }
         }
         items = container.items
         busy = false
         status = "Restored \(restored.count) file\(restored.count == 1 ? "" : "s") to \(folder.lastPathComponent)."
             + (failed > 0 ? " \(failed) failed." : "")
+            + (removalFailed ? " They could not be removed from the vault, so they are still listed." : "")
     }
 
     // MARK: Delete
@@ -901,24 +912,6 @@ final class Vault {
               let box = try? AES.GCM.SealedBox(combined: blob),
               (try? AES.GCM.open(box, using: key)) != nil else { return false }
         return true
-    }
-
-    /// Saves a passphrase-protected copy of the vault key inside the vault folder.
-    func setRecoveryPassphrase(_ passphrase: String) async -> String {
-        guard let key = self.key else { return "Unlock the vault first." }
-        guard passphrase.count >= 12 else { return "Use at least 12 characters." }
-        resetIdle()
-        let url = keyringURL
-        do {
-            try await Task.detached { () throws -> Void in
-                let blob = try KeyWrap.wrap(key, passphrase: passphrase)
-                try blob.write(to: url, options: .atomic)
-            }.value
-            passphraseBackupExists = true
-            return "Passphrase backup saved inside the vault folder."
-        } catch {
-            return "Could not save the passphrase backup."
-        }
     }
 
     // MARK: Recovery code

@@ -150,6 +150,9 @@ final class SecureSettings {
         backupURL = dir.appendingPathComponent("settings.lk.bak")
         loadKey()
         load()
+        if !isProtected && tamperNotice.isEmpty {
+            tamperNotice = "Latchkey could not use the Keychain, so its settings are not tamper-protected right now. If macOS asked for your password, choose Always Allow next time, then restart Latchkey."
+        }
     }
 
     // MARK: Changing settings

@@ -31,6 +31,8 @@ A small Mac app that asks for Touch ID (or your Mac password) before certain app
 - Menu bar apps cannot be locked because they have no windows to cover.
 - The downloadable build uses the normal Keychain. The stronger Touch ID-gated key storage needs a build signed with your own Apple ID and the **Keychain Sharing** capability (see below). Settings shows which mode you are in.
 - Deleting files from the vault overwrites their blocks, but on an SSD only FileVault really protects deleted data. Turn FileVault on.
+- **Updating:** the downloadable build is signed ad hoc, so macOS sees every new version as a different app. After you update, macOS may ask for your Mac password to let Latchkey use its Keychain items. Choose **Always Allow**. If you choose Deny, the vault says its key is missing and Settings says its protection is off until you restart Latchkey and allow it. Create your recovery code before you ever update.
+- The guard's "quit properly" marker is an ordinary file in your own account, so anything running as you can create it and then stop Latchkey without the guard bringing it back. That is the same limit as the Terminal one above.
 - Not tested on every macOS version.
 
 ## Build it yourself
@@ -38,7 +40,7 @@ A small Mac app that asks for Touch ID (or your Mac password) before certain app
 You need a Mac with Xcode.
 
 ```bash
-git clone <this repo>
+git clone https://github.com/t27124949-cell/latch-key.git
 cd latch-key
 ./make-release.sh 1.0.0      # makes dist/Latchkey-1.0.0.dmg and .zip
 ```
@@ -58,4 +60,4 @@ git push origin v1.0.0
 
 ## License
 
-Add a license file before sharing widely (for example MIT). Without one, nobody else is allowed to reuse the code.
+MIT. See [LICENSE](LICENSE).
