@@ -35,6 +35,8 @@ xcodebuild \
   -configuration Release \
   -destination 'generic/platform=macOS' \
   -derivedDataPath "$BUILD" \
+  ARCHS="arm64 x86_64" \
+  ONLY_ACTIVE_ARCH=NO \
   CODE_SIGNING_ALLOWED=NO \
   CODE_SIGN_IDENTITY="" \
   CODE_SIGN_ENTITLEMENTS="" \
@@ -44,6 +46,8 @@ if [ ! -d "$APP" ]; then
   echo "Build finished but $APP was not found." >&2
   exit 1
 fi
+
+echo "Chips in this build: $(lipo -archs "$APP/Contents/MacOS/Latchkey")"
 
 echo "==> Signing (ad hoc)"
 xattr -cr "$APP"

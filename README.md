@@ -14,6 +14,11 @@ A small Mac app that asks for Touch ID (or your Mac password) before certain app
 - **Guard (optional).** A small background helper restarts Latchkey if it is force-quit. Normal Quit still asks for Touch ID.
 - **Tamper detection.** The list of locked apps is stored in a signed file, so editing it by hand is detected and undone.
 
+## Requirements
+
+- A Mac running **macOS 14 (Sonoma) or later**, Apple Silicon or Intel. Touch ID is used when the Mac has it; otherwise Latchkey asks for your Mac password.
+- Only tested on macOS 27 on an Apple Silicon Mac so far. Reports from other versions and Intel Macs are welcome in Issues.
+
 ## Install
 
 1. Download the latest `.dmg` from the **Releases** page.
@@ -33,7 +38,7 @@ A small Mac app that asks for Touch ID (or your Mac password) before certain app
 - Deleting files from the vault overwrites their blocks, but on an SSD only FileVault really protects deleted data. Turn FileVault on.
 - **Updating:** the downloadable build is signed ad hoc, so macOS sees every new version as a different app. After you update, macOS may ask for your Mac password to let Latchkey use its Keychain items. Choose **Always Allow**. If you choose Deny, the vault says its key is missing and Settings says its protection is off until you restart Latchkey and allow it. Create your recovery code before you ever update.
 - The guard's "quit properly" marker is an ordinary file in your own account, so anything running as you can create it and then stop Latchkey without the guard bringing it back. That is the same limit as the Terminal one above.
-- Not tested on every macOS version.
+- Older macOS versions and Intel Macs are supported by the build settings but have not been tested yet.
 
 ## Build it yourself
 
