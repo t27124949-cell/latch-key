@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+
+# Xcode: build output and personal settings
+build/
+dist/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xcworkspace/xcuserdata/
+.swiftpm/
+
+# Latchkey: never commit local vault or log files
+*.lkc
+*.lkr
+*.lk
+debug.log
